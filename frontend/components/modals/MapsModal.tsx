@@ -18,12 +18,15 @@ export default function MapsModal({ open, onClose }: Props) {
   const hydrate = useMapStore((s) => s.hydrate);
   const showToast = useUIStore((s) => s.showToast);
   const [maps, setMaps] = useState<MapEntry[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!open) return;
-    setLoading(true);
-    listMaps().then((m) => { setMaps(m); setLoading(false); });
+    let cancelled = false;
+    listMaps().then((m) => {
+      if (!cancelled) { setMaps(m); setLoading(false); }
+    });
+    return () => { cancelled = true; setLoading(true); };
   }, [open]);
 
   useEffect(() => {

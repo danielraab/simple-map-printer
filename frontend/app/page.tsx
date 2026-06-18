@@ -43,7 +43,7 @@ export default function Home() {
       if (timer) clearTimeout(timer);
     };
     // toDocument is stable (from store), no dep needed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   void toDocument; // referenced above via getState()
