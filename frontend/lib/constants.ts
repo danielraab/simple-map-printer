@@ -47,9 +47,10 @@ export function estimateDpi(widthPx: number, ratio: RatioDef): number {
 export const DEFAULT_SETTINGS: DisplaySettings = {
   showPoints: true,
   showLines: true,
-  lineMode: "route",
+  lineMode: "straight",
   travelMode: "driving-car",
   lineSize: 3,
+  lineColor: "#2563eb",
   pointSize: 12,
   pointColor: "#2563eb",
 };

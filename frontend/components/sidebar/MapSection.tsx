@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMapStore } from "@/lib/store/mapStore";
 import { useUIStore } from "@/lib/store/uiStore";
-import { clearDb } from "@/lib/db";
 import ConfirmDialog from "@/components/modals/ConfirmDialog";
+import MapsModal from "@/components/modals/MapsModal";
 import type { MapDocument } from "@/lib/types";
 
 export default function MapSection() {
@@ -17,10 +17,28 @@ export default function MapSection() {
   const showOrsKeyPrompt = useUIStore((s) => s.showOrsKeyPrompt);
 
   const [showNew, setShowNew] = useState(false);
+  const [showMaps, setShowMaps] = useState(false);
   const [showOverflow, setShowOverflow] = useState(false);
+
+  useEffect(() => {
+    if (!showOverflow) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowOverflow(false); };
+    const onClickOutside = (e: MouseEvent) => {
+      if (overflowRef.current && !overflowRef.current.contains(e.target as Node)) {
+        setShowOverflow(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [showOverflow]);
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(name);
   const importRef = useRef<HTMLInputElement>(null);
+  const overflowRef = useRef<HTMLDivElement>(null);
 
   function handleNew() {
     setShowNew(true);
@@ -29,7 +47,6 @@ export default function MapSection() {
 
   function confirmNew() {
     reset();
-    clearDb().catch(() => {});
     setShowNew(false);
   }
 
@@ -105,13 +122,13 @@ export default function MapSection() {
           New
         </button>
         <button
-          onClick={handleImport}
+          onClick={() => setShowMaps(true)}
           className="rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-200"
         >
           Open
         </button>
 
-        <div className="relative">
+        <div className="relative" ref={overflowRef}>
           <button
             onClick={() => setShowOverflow((v) => !v)}
             className="rounded px-2 py-1 text-gray-500 hover:bg-gray-100"
@@ -125,6 +142,12 @@ export default function MapSection() {
                 className="w-full px-4 py-2 text-left hover:bg-gray-50"
               >
                 Export JSON
+              </button>
+              <button
+                onClick={handleImport}
+                className="w-full px-4 py-2 text-left hover:bg-gray-50"
+              >
+                Import JSON
               </button>
               <button
                 onClick={() => { showOrsKeyPrompt(); setShowOverflow(false); }}
@@ -148,11 +171,13 @@ export default function MapSection() {
       <ConfirmDialog
         open={showNew}
         title="Create new map?"
-        message="All current points and settings will be cleared."
-        confirmLabel="Clear & New"
+        message="The current map is saved automatically and will remain accessible via Open."
+        confirmLabel="Create New"
         onConfirm={confirmNew}
         onCancel={() => setShowNew(false)}
       />
+
+      <MapsModal open={showMaps} onClose={() => setShowMaps(false)} />
     </div>
   );
 }

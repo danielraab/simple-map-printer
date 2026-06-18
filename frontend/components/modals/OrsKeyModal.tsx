@@ -31,8 +31,8 @@ export default function OrsKeyModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={handleCancel}>
+      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="mb-2 text-lg font-semibold text-gray-900">
           OpenRouteService API Key
         </h2>
@@ -56,7 +56,10 @@ export default function OrsKeyModal() {
             setValue(e.target.value);
             setError("");
           }}
-          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+          onKeyDown={(e) => {
+        if (e.key === "Enter") handleSubmit();
+        if (e.key === "Escape") handleCancel();
+      }}
           placeholder="Paste your ORS API key here"
           className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           autoFocus

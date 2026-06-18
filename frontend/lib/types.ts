@@ -28,6 +28,7 @@ export interface DisplaySettings {
   lineMode: LineMode;
   travelMode: TravelMode;
   lineSize: number;
+  lineColor: string;
   pointSize: number;
   pointColor: string;
 }

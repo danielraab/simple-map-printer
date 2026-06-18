@@ -237,7 +237,7 @@ export default function MapView() {
     const map = mapRef.current;
     if (!map) return;
     if (!map.getLayer("route-line")) return;
-    map.setPaintProperty("route-line", "line-color", routeIsError ? "#ef4444" : settings.pointColor);
+    map.setPaintProperty("route-line", "line-color", routeIsError ? "#ef4444" : settings.lineColor);
     map.setPaintProperty("route-line", "line-width", settings.lineSize);
     map.setLayoutProperty("route-line", "visibility", settings.showLines ? "visible" : "none");
   }, [mapReady, settings, routeIsError]);
@@ -307,5 +307,25 @@ export default function MapView() {
     source?.setData({ type: "Feature", geometry: routeGeometry, properties: {} });
   }, [routeGeometry]);
 
-  return <div ref={containerRef} className="w-full h-full" />;
+  return (
+    <div className="relative w-full h-full">
+      <div ref={containerRef} className="w-full h-full" />
+      <div className="absolute bottom-8 right-3 flex flex-col gap-1 z-10">
+        <button
+          onClick={() => mapRef.current?.zoomIn()}
+          className="flex h-8 w-8 items-center justify-center rounded bg-white shadow text-gray-700 text-lg font-light hover:bg-gray-50 border border-gray-200"
+          aria-label="Zoom in"
+        >
+          +
+        </button>
+        <button
+          onClick={() => mapRef.current?.zoomOut()}
+          className="flex h-8 w-8 items-center justify-center rounded bg-white shadow text-gray-700 text-lg font-light hover:bg-gray-50 border border-gray-200"
+          aria-label="Zoom out"
+        >
+          −
+        </button>
+      </div>
+    </div>
+  );
 }
