@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Map Printer
 
-## Getting Started
+A local, static-deployable web app for creating print-quality travel maps — ideal for photobooks and travel documentation.
 
-First, run the development server:
+## Features
+
+- Interactive map powered by MapLibre GL JS with OpenFreeMap vector tiles
+- Add points by clicking the map or searching addresses (Nominatim)
+- Drag to reorder and reposition points
+- Route drawing via OpenRouteService (car / walk / cycle), with straight-line fallback
+- Per-point color, size, and visibility overrides
+- IndexedDB persistence — your map survives page reloads
+- JSON import/export
+- PNG/JPG export at up to 5000px with ratio crop-frame preview (9 aspect ratios)
+- Compiles to fully static files — no server required
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Static Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+# Output is in the `out/` directory
+npx serve out
+```
 
-## Learn More
+## ORS API Key
 
-To learn more about Next.js, take a look at the following resources:
+Routing requires a free API key from [openrouteservice.org](https://openrouteservice.org).  
+Sign up, copy your key, and paste it when prompted on first route use.  
+The key is stored in your browser's `localStorage` only — never sent anywhere except ORS.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To update the key: open the **⋯** menu in the sidebar → **Update ORS Key**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Attribution
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Map tiles: [OpenFreeMap](https://openfreemap.org) © OpenFreeMap contributors
+- Geocoding: [Nominatim](https://nominatim.openstreetmap.org) / OpenStreetMap contributors
+- Routing: [OpenRouteService](https://openrouteservice.org)
+- Map data: © [OpenStreetMap](https://openstreetmap.org/copyright) contributors
