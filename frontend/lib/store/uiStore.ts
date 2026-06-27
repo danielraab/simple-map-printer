@@ -18,6 +18,7 @@ interface UIState {
   toast: Toast | null;
   routeGeometry: LineString | null;
   routeIsError: boolean;
+  mapContainerSize: { w: number; h: number };
 
   setSelectedPoint: (id: string | null) => void;
   toggleLock: () => void;
@@ -28,6 +29,7 @@ interface UIState {
   showToast: (message: string, type?: "error" | "info") => void;
   clearToast: () => void;
   setRouteGeometry: (geometry: LineString | null, isError?: boolean) => void;
+  setMapContainerSize: (size: { w: number; h: number }) => void;
 }
 
 export const useUIStore = create<UIState>()((set, get) => ({
@@ -40,6 +42,7 @@ export const useUIStore = create<UIState>()((set, get) => ({
   toast: null,
   routeGeometry: null,
   routeIsError: false,
+  mapContainerSize: { w: 0, h: 0 },
 
   setSelectedPoint(id) {
     set({ selectedPointId: id });
@@ -87,5 +90,9 @@ export const useUIStore = create<UIState>()((set, get) => ({
 
   setRouteGeometry(geometry, isError = false) {
     set({ routeGeometry: geometry, routeIsError: isError });
+  },
+
+  setMapContainerSize(size) {
+    set({ mapContainerSize: size });
   },
 }));

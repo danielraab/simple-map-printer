@@ -26,6 +26,7 @@ export default function ExportSection() {
   const showToast = useUIStore((s) => s.showToast);
   const routeGeometry = useUIStore((s) => s.routeGeometry);
   const routeIsError = useUIStore((s) => s.routeIsError);
+  const mapContainerSize = useUIStore((s) => s.mapContainerSize);
 
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -39,12 +40,32 @@ export default function ExportSection() {
       showToast("Please select a ratio first", "error");
       return;
     }
+    if (mapContainerSize.w === 0) {
+      showToast("Map container not ready", "error");
+      return;
+    }
+
+    // Compute the crop frame pixel size on screen (same logic as CropFrameOverlay)
+    const padding = 40;
+    const maxW = mapContainerSize.w - padding * 2;
+    const maxH = mapContainerSize.h - padding * 2;
+    let frameW = maxW;
+    let frameH = frameW * (ratioDef.heightRatio / ratioDef.widthRatio);
+    if (frameH > maxH) {
+      frameH = maxH;
+      frameW = frameH * (ratioDef.widthRatio / ratioDef.heightRatio);
+    }
+
+    // Adjust zoom so the offscreen export canvas covers exactly the same
+    // geographic area as the crop frame visible on screen.
+    const exportZoom = zoom + Math.log2(widthPx / frameW);
+
     setShowDropdown(false);
     setExporting(true);
     try {
       await exportMap({
         center,
-        zoom,
+        zoom: exportZoom,
         bearing: 0,
         points,
         settings,

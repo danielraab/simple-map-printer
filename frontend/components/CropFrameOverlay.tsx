@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMapStore } from "@/lib/store/mapStore";
+import { useUIStore } from "@/lib/store/uiStore";
 import { getRatioDef, computeHeight } from "@/lib/constants";
 
 export default function CropFrameOverlay() {
   const ratio = useMapStore((s) => s.exportSettings.ratio);
   const widthPx = useMapStore((s) => s.exportSettings.widthPx);
+  const setMapContainerSize = useUIStore((s) => s.setMapContainerSize);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 });
 
@@ -14,12 +16,16 @@ export default function CropFrameOverlay() {
     const el = containerRef.current?.parentElement;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
-      setContainerSize({ w: entry.contentRect.width, h: entry.contentRect.height });
+      const size = { w: entry.contentRect.width, h: entry.contentRect.height };
+      setContainerSize(size);
+      setMapContainerSize(size);
     });
     observer.observe(el);
-    setContainerSize({ w: el.clientWidth, h: el.clientHeight });
+    const size = { w: el.clientWidth, h: el.clientHeight };
+    setContainerSize(size);
+    setMapContainerSize(size);
     return () => observer.disconnect();
-  }, []);
+  }, [setMapContainerSize]);
 
   if (!ratio) return <div ref={containerRef} className="absolute inset-0 pointer-events-none" />;
 
