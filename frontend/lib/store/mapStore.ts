@@ -52,7 +52,11 @@ export const useMapStore = create<MapState>()(
     ...initial,
 
     hydrate(doc) {
-      set({ ...doc });
+      set({
+        ...doc,
+        settings: { ...DEFAULT_SETTINGS, ...doc.settings },
+        exportSettings: { ...DEFAULT_EXPORT_SETTINGS, ...doc.exportSettings },
+      });
     },
 
     reset() {

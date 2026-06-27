@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import Sidebar from "@/components/Sidebar";
 import LockButton from "@/components/LockButton";
 import OrsKeyModal from "@/components/modals/OrsKeyModal";
 import Toast from "@/components/modals/Toast";
@@ -14,6 +13,7 @@ const CropFrameOverlay = dynamic(
   () => import("@/components/CropFrameOverlay"),
   { ssr: false }
 );
+const Sidebar = dynamic(() => import("@/components/Sidebar"), { ssr: false });
 
 export default function Home() {
   const hydrate = useMapStore((s) => s.hydrate);
