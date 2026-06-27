@@ -107,7 +107,7 @@ function addLayers(
       source: "route",
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": routeIsError ? "#ef4444" : settings.pointColor,
+        "line-color": routeIsError ? "#ef4444" : settings.lineColor,
         "line-width": settings.lineSize,
       },
     });
@@ -124,6 +124,7 @@ function addLayers(
           type: "Feature" as const,
           geometry: { type: "Point" as const, coordinates: p.coordinates },
           properties: {
+            name: p.name,
             color: p.color ?? settings.pointColor,
             size: (p.size ?? settings.pointSize) / 2,
           },
@@ -140,6 +141,23 @@ function addLayers(
         "circle-color": ["get", "color"] as unknown as string,
         "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 2,
+      },
+    });
+
+    map.addLayer({
+      id: "points-label",
+      type: "symbol",
+      source: "points",
+      layout: {
+        "text-field": ["get", "name"],
+        "text-offset": [0, 1.5],
+        "text-anchor": "top",
+        "text-size": 12,
+      },
+      paint: {
+        "text-color": "#1f2937",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 2,
       },
     });
   }
