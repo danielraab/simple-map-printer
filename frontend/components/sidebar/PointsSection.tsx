@@ -122,6 +122,7 @@ function PointRow({ point }: { point: Point }) {
   const settings = useMapStore((s) => s.settings);
   const selectedPointId = useUIStore((s) => s.selectedPointId);
   const setSelectedPoint = useUIStore((s) => s.setSelectedPoint);
+  const closeMobileSidebar = useUIStore((s) => s.closeMobileSidebar);
 
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -174,7 +175,10 @@ function PointRow({ point }: { point: Point }) {
         ) : (
           <button
             className="flex-1 truncate text-left text-xs text-gray-800 hover:text-blue-600"
-            onClick={() => setSelectedPoint(isSelected ? null : point.id)}
+            onClick={() => {
+              setSelectedPoint(isSelected ? null : point.id);
+              closeMobileSidebar();
+            }}
             onDoubleClick={() => { setNameValue(point.name); setEditing(true); }}
             title={point.name}
           >

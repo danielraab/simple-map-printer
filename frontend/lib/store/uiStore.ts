@@ -11,6 +11,7 @@ export interface Toast {
 interface UIState {
   selectedPointId: string | null;
   isLocked: boolean;
+  mobileSidebarOpen: boolean;
   openSections: Record<string, boolean>;
   isExporting: boolean;
   showOrsModal: boolean;
@@ -23,6 +24,9 @@ interface UIState {
 
   setSelectedPoint: (id: string | null) => void;
   toggleLock: () => void;
+  openMobileSidebar: () => void;
+  closeMobileSidebar: () => void;
+  toggleMobileSidebar: () => void;
   toggleSection: (section: string) => void;
   setExporting: (value: boolean) => void;
   showOrsKeyPrompt: () => Promise<string | null>;
@@ -38,6 +42,7 @@ interface UIState {
 export const useUIStore = create<UIState>()((set, get) => ({
   selectedPointId: null,
   isLocked: true,
+  mobileSidebarOpen: false,
   openSections: { map: true, points: true, display: true, export: true },
   isExporting: false,
   showOrsModal: false,
@@ -54,6 +59,18 @@ export const useUIStore = create<UIState>()((set, get) => ({
 
   toggleLock() {
     set((state) => ({ isLocked: !state.isLocked }));
+  },
+
+  openMobileSidebar() {
+    set({ mobileSidebarOpen: true });
+  },
+
+  closeMobileSidebar() {
+    set({ mobileSidebarOpen: false });
+  },
+
+  toggleMobileSidebar() {
+    set((state) => ({ mobileSidebarOpen: !state.mobileSidebarOpen }));
   },
 
   toggleSection(section) {
