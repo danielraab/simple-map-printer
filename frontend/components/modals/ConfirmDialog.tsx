@@ -7,6 +7,7 @@ interface Props {
   title: string;
   message: string;
   confirmLabel?: string;
+  variant?: "destructive" | "neutral";
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -16,6 +17,7 @@ export default function ConfirmDialog({
   title,
   message,
   confirmLabel = "Confirm",
+  variant = "destructive",
   onConfirm,
   onCancel,
 }: Props) {
@@ -42,7 +44,9 @@ export default function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            className="rounded bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700"
+            className={`rounded px-4 py-2 text-sm text-white ${
+              variant === "neutral" ? "bg-blue-600 hover:bg-blue-700" : "bg-red-600 hover:bg-red-700"
+            }`}
           >
             {confirmLabel}
           </button>

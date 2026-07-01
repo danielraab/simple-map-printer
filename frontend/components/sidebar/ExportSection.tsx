@@ -25,7 +25,6 @@ export default function ExportSection() {
   const setExporting = useUIStore((s) => s.setExporting);
   const showToast = useUIStore((s) => s.showToast);
   const routeGeometry = useUIStore((s) => s.routeGeometry);
-  const routeIsError = useUIStore((s) => s.routeIsError);
   const mapContainerSize = useUIStore((s) => s.mapContainerSize);
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -70,7 +69,6 @@ export default function ExportSection() {
         points,
         settings,
         routeGeometry,
-        routeIsError,
         widthPx,
         heightPx,
         format,

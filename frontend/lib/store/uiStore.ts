@@ -15,9 +15,10 @@ interface UIState {
   isExporting: boolean;
   showOrsModal: boolean;
   orsModalResolve: ((key: string | null) => void) | null;
+  showRouteFallbackModal: boolean;
+  routeFallbackResolve: ((tryIt: boolean) => void) | null;
   toast: Toast | null;
   routeGeometry: LineString | null;
-  routeIsError: boolean;
   mapContainerSize: { w: number; h: number };
 
   setSelectedPoint: (id: string | null) => void;
@@ -26,9 +27,11 @@ interface UIState {
   setExporting: (value: boolean) => void;
   showOrsKeyPrompt: () => Promise<string | null>;
   resolveOrsModal: (key: string | null) => void;
+  promptRouteFallback: () => Promise<boolean>;
+  resolveRouteFallbackModal: (tryIt: boolean) => void;
   showToast: (message: string, type?: "error" | "info") => void;
   clearToast: () => void;
-  setRouteGeometry: (geometry: LineString | null, isError?: boolean) => void;
+  setRouteGeometry: (geometry: LineString | null) => void;
   setMapContainerSize: (size: { w: number; h: number }) => void;
 }
 
@@ -39,9 +42,10 @@ export const useUIStore = create<UIState>()((set, get) => ({
   isExporting: false,
   showOrsModal: false,
   orsModalResolve: null,
+  showRouteFallbackModal: false,
+  routeFallbackResolve: null,
   toast: null,
   routeGeometry: null,
-  routeIsError: false,
   mapContainerSize: { w: 0, h: 0 },
 
   setSelectedPoint(id) {
@@ -77,6 +81,18 @@ export const useUIStore = create<UIState>()((set, get) => ({
     resolve?.(key);
   },
 
+  promptRouteFallback() {
+    return new Promise<boolean>((resolve) => {
+      set({ showRouteFallbackModal: true, routeFallbackResolve: resolve });
+    });
+  },
+
+  resolveRouteFallbackModal(tryIt) {
+    const resolve = get().routeFallbackResolve;
+    set({ showRouteFallbackModal: false, routeFallbackResolve: null });
+    resolve?.(tryIt);
+  },
+
   showToast(message, type = "info") {
     set({ toast: { message, type } });
     setTimeout(() => {
@@ -88,8 +104,8 @@ export const useUIStore = create<UIState>()((set, get) => ({
     set({ toast: null });
   },
 
-  setRouteGeometry(geometry, isError = false) {
-    set({ routeGeometry: geometry, routeIsError: isError });
+  setRouteGeometry(geometry) {
+    set({ routeGeometry: geometry });
   },
 
   setMapContainerSize(size) {

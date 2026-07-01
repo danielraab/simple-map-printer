@@ -9,7 +9,6 @@ export interface ExportOptions {
   points: Point[];
   settings: DisplaySettings;
   routeGeometry: LineString | null;
-  routeIsError: boolean;
   widthPx: number;
   heightPx: number;
   format: "png" | "jpg";
@@ -87,7 +86,7 @@ function addLayers(
   map: import("maplibre-gl").Map,
   options: ExportOptions
 ): void {
-  const { points, settings, routeGeometry, routeIsError } = options;
+  const { points, settings, routeGeometry } = options;
 
   // Route / line layer
   if (settings.showLines && points.length >= 2) {
@@ -107,7 +106,7 @@ function addLayers(
       source: "route",
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": routeIsError ? "#ef4444" : settings.lineColor,
+        "line-color": settings.lineColor,
         "line-width": settings.lineSize,
       },
     });

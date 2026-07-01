@@ -7,7 +7,7 @@ import type { FeatureCollection } from "geojson";
 import { useMapStore } from "@/lib/store/mapStore";
 import { useUIStore } from "@/lib/store/uiStore";
 import { OPENFREE_MAP_STYLE } from "@/lib/constants";
-import { fetchRoute } from "@/lib/orsService";
+import { fetchRouteWithFallback } from "@/lib/orsService";
 
 let routeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -33,7 +33,6 @@ export default function MapView() {
   const setRouteGeometry = useUIStore((s) => s.setRouteGeometry);
   const showToast = useUIStore((s) => s.showToast);
   const routeGeometry = useUIStore((s) => s.routeGeometry);
-  const routeIsError = useUIStore((s) => s.routeIsError);
 
   // Init map
   useEffect(() => {
@@ -237,10 +236,10 @@ export default function MapView() {
     const map = mapRef.current;
     if (!map) return;
     if (!map.getLayer("route-line")) return;
-    map.setPaintProperty("route-line", "line-color", routeIsError ? "#ef4444" : settings.lineColor);
+    map.setPaintProperty("route-line", "line-color", settings.lineColor);
     map.setPaintProperty("route-line", "line-width", settings.lineSize);
     map.setLayoutProperty("route-line", "visibility", settings.showLines ? "visible" : "none");
-  }, [mapReady, settings, routeIsError]);
+  }, [mapReady, settings]);
 
   // Sync route geometry
   useEffect(() => {
@@ -269,15 +268,13 @@ export default function MapView() {
     routeDebounceTimer = setTimeout(async () => {
       try {
         const coords = points.map((p) => p.coordinates);
-        const result = await fetchRoute(coords, settings.travelMode);
-        setRouteGeometry(result.geometry);
+        const outcome = await fetchRouteWithFallback(coords, settings.travelMode);
+        if (outcome.status === "declined") return; // lineMode switched to "straight", effect re-runs
+        setRouteGeometry(outcome.geometry);
         const src = mapRef.current?.getSource("route") as GeoJSONSource | undefined;
-        src?.setData({ type: "Feature", geometry: result.geometry, properties: {} });
+        src?.setData({ type: "Feature", geometry: outcome.geometry, properties: {} });
       } catch {
-        setRouteGeometry(
-          { type: "LineString", coordinates: points.map((p) => p.coordinates) },
-          true
-        );
+        setRouteGeometry({ type: "LineString", coordinates: points.map((p) => p.coordinates) });
         showToast("Route unavailable — showing direct lines", "error");
         const src = mapRef.current?.getSource("route") as GeoJSONSource | undefined;
         src?.setData({

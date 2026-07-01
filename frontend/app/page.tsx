@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import LockButton from "@/components/LockButton";
 import OrsKeyModal from "@/components/modals/OrsKeyModal";
+import RouteFallbackModal from "@/components/modals/RouteFallbackModal";
 import Toast from "@/components/modals/Toast";
 import { useMapStore } from "@/lib/store/mapStore";
 import { loadFromDb, saveToDb } from "@/lib/db";
@@ -64,6 +65,7 @@ export default function Home() {
 
       {/* Global overlays */}
       <OrsKeyModal />
+      <RouteFallbackModal />
       <Toast />
     </div>
   );
